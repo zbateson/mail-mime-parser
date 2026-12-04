@@ -41,6 +41,11 @@ class ParameterPart extends NameValuePart
     protected bool $encoded = false;
 
     /**
+     * @var IHeaderPart[] the value parts passed to the constructor, excluding name parts.
+     */
+    protected array $valueParts = [];
+
+    /**
      * @param IHeaderPart[] $nameParts
      */
     public function __construct(
@@ -49,6 +54,7 @@ class ParameterPart extends NameValuePart
         array $nameParts,
         ContainerPart $valuePart
     ) {
+        $this->valueParts = $valuePart->children;
         parent::__construct($logger, $charsetConverter, $nameParts, $valuePart->children);
     }
 
@@ -116,5 +122,14 @@ class ParameterPart extends NameValuePart
     public function getIndex() : ?int
     {
         return $this->index;
+    }
+
+    /**
+     * Returns the parameter value with MimeToken children preserved in their
+     * raw RFC-2047 form for SplitParameterPart reassembly.
+     */
+    protected function getRawMimeValue() : string
+    {
+        return $this->getRawMimeValueFromParts($this->valueParts);
     }
 }

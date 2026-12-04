@@ -116,4 +116,14 @@ class ParameterHeaderTest extends TestCase
         $header = $this->newParameterHeader('Content-Type', 'text/html; CHARSET="utf-8"');
         $this->assertEquals('Content-Type: text/html; CHARSET="utf-8"', $header);
     }
+
+    public function testQuotedParameterPreservesConsecutiveSpaces() : void
+    {
+        $header = $this->newParameterHeader(
+            'Content-Disposition',
+            'attachment; filename="report  2026   final.pdf"'
+        );
+        $this->assertEquals('attachment', $header->getValue());
+        $this->assertEquals('report  2026   final.pdf', $header->getValueFor('filename'));
+    }
 }

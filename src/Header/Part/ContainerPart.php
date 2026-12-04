@@ -115,6 +115,33 @@ class ContainerPart extends HeaderPart
     }
 
     /**
+     * Reconstructs the part's string value while keeping any MimeToken parts
+     * in their raw RFC-2047 form so split parameters can reassemble adjacent
+     * or continued encoded words before decoding.
+     *
+     * @param IHeaderPart[] $parts
+     */
+    protected function getRawMimeValueFromParts(array $parts) : string
+    {
+        return \implode('', \array_map(function ($p) {
+            if ($p instanceof MimeToken) {
+                $raw = \preg_replace('/\r|\n/', '', $p->getRawValue()) ?? '';
+                if (\preg_match('/^' . MimeToken::MIME_PART_PATTERN . '$/', $raw) === 1) {
+                    return $raw;
+                }
+                return $p->getValue();
+            }
+            if ($p instanceof CommentPart) {
+                return '';
+            }
+            if ($p instanceof ContainerPart) {
+                return $p->getRawMimeValueFromParts($p->children);
+            }
+            return $p->getValue();
+        }, $this->filterIgnoredSpaces($parts)));
+    }
+
+    /**
      * Returns the child parts this container part consists of.
      *
      * @return IHeaderPart[]

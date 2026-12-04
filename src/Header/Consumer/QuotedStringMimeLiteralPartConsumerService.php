@@ -28,6 +28,6 @@ class QuotedStringMimeLiteralPartConsumerService extends QuotedStringConsumerSer
         if (!$isLiteral && \preg_match('/' . MimeToken::MIME_PART_PATTERN . '/', $token)) {
             return $this->partFactory->newMimeToken($token);
         }
-        return $this->partFactory->newToken($token, $isLiteral);
+        return parent::getPartForToken($token, $isLiteral);
     }
 }
