@@ -249,11 +249,33 @@ class ParameterConsumerServiceTest extends TestCase
 
     public function testSplitHeaderWithMultipleSplitRfc2047() : void
     {
+        $unsplit = $this->parameterConsumer->__invoke('hotdogs; condiments="'
+            . '=?US-ASCII?Q?TS_E?=   =?US-ASCII?Q?liot?="');
         $ret = $this->parameterConsumer->__invoke('hotdogs; condiments*0="'
             . '=?US-ASCII?Q?TS_E?=   =?US-ASCII?Q?li"; condiments*1="ot?="');
         $this->assertNotEmpty($ret);
         $this->assertCount(2, $ret);
-        $this->assertEquals('TS E liot', $ret[1]->getValue());
+        $this->assertEquals('TS Eliot', $unsplit[1]->getValue());
+        $this->assertEquals($unsplit[1]->getValue(), $ret[1]->getValue());
+    }
+
+    public function testSplitHeaderPreservesConsecutivePlainSpaces() : void
+    {
+        $ret = $this->parameterConsumer->__invoke('hotdogs; condiments*0="foo  "; condiments*1=" bar   baz"');
+        $this->assertNotEmpty($ret);
+        $this->assertCount(2, $ret);
+        $this->assertEquals('foo   bar   baz', $ret[1]->getValue());
+    }
+
+    public function testSplitUnquotedHeaderStillNormalizesSpacesAndEncoding() : void
+    {
+        $unsplit = $this->parameterConsumer->__invoke('hotdogs; condiments=part   one.txt');
+        $split = $this->parameterConsumer->__invoke('hotdogs; condiments*0=part   one; condiments*1=.txt');
+        $this->assertEquals('part one.txt', $unsplit[1]->getValue());
+        $this->assertEquals($unsplit[1]->getValue(), $split[1]->getValue());
+
+        $latinAndUtf8 = $this->parameterConsumer->__invoke("hotdogs; condiments*0=\xe9; condiments*1=\" \xc3\xa8\"");
+        $this->assertEquals("é è", $latinAndUtf8[1]->getValue());
     }
 
     public function testSplitHeaderWithContinuedRfc2047AcrossParts() : void

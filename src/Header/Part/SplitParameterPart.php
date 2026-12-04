@@ -73,7 +73,7 @@ class SplitParameterPart extends ParameterPart
         $returnedParts = [];
         foreach ($parts as $part) {
             if (!$part->encoded) {
-                $runningValue .= $part->value;
+                $runningValue .= $part->getRawMimeValue();
                 continue;
             }
             if (!empty($runningValue)) {

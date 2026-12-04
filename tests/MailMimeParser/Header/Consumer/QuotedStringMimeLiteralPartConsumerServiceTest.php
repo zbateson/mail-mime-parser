@@ -81,4 +81,21 @@ class QuotedStringMimeLiteralPartConsumerServiceTest extends TestCase
         $this->assertCount(1, $ret);
         $this->assertEquals('Kilgore Trout', $ret[0]->getValue());
     }
+
+    public function testConsumeValuePreservesConsecutiveSpaces() : void
+    {
+        $ret = $this->consumer->__invoke('quarterly report  2026   final.docx');
+        $this->assertNotEmpty($ret);
+        $this->assertCount(1, $ret);
+        $this->assertInstanceOf(QuotedLiteralPart::class, $ret[0]);
+        $this->assertEquals('quarterly report  2026   final.docx', $ret[0]->getValue());
+    }
+
+    public function testMixedLiteralAndEncodedValuesPreserveLiteralSpaces() : void
+    {
+        $ret = $this->consumer->__invoke('prefix  =?US-ASCII?Q?Kilgore?=  =?US-ASCII?Q?Trout?=  suffix');
+        $this->assertNotEmpty($ret);
+        $this->assertCount(1, $ret);
+        $this->assertEquals('prefix  KilgoreTrout  suffix', $ret[0]->getValue());
+    }
 }
