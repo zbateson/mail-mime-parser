@@ -44,9 +44,11 @@ class DatePart extends ContainerPart
         $this->value = $dateToken = \trim($this->value);
 
         // Missing "+" in timezone definition. eg: Thu, 13 Mar 2014 15:02:47 0000 (not RFC compliant)
-        // Won't result in an Exception, but in a valid DateTime in year `0000` - therefore we need to check this first:
-        if (\preg_match('# [0-9]{4}$#', $dateToken)) {
-            $dateToken = \preg_replace('# ([0-9]{4})$#', ' +$1', $dateToken);
+        // Won't result in an Exception, but in a valid DateTime in year `0000` - therefore we need to check this first.
+        // Only a 4-digit group following a time is a timezone: in a date without a time (eg: "1 Jan 2024") the
+        // trailing digits are the year, and prefixing a "+" makes DateTime read them as 20:24 of the current year:
+        if (\preg_match('#\d{1,2}:\d{2}(?::\d{2})?\s+[0-9]{4}$#', $dateToken)) {
+            $dateToken = \preg_replace('#\s+([0-9]{4})$#', ' +$1', $dateToken);
         // @see https://bugs.php.net/bug.php?id=42486
         } elseif (\preg_match('#UT$#', $dateToken)) {
             $dateToken = $dateToken . 'C';

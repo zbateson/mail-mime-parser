@@ -66,6 +66,27 @@ class DatePartTest extends TestCase
         }
     }
 
+    public function testDateWithoutTime() : void
+    {
+        // A date without a time component ends with a bare 4-digit year, which
+        // must not be mistaken for a timezone missing its '+': prefixing one
+        // makes DateTime read "2024" as 20:24 of the current year:
+        $values = [
+            ['2024-01-01', 'Mon, 1 Jan 2024'],
+            ['2024-01-01', '1 Jan 2024'],
+            ['2014-03-13', 'Thu, 13 Mar 2014'],
+            ['2025-07-04', 'Fr, 04 Jul 2025'],
+        ];
+
+        foreach ($values as $value) {
+            [$expected, $raw] = $value;
+            $part = $this->newDatePart([$this->getTokenMock($raw)]);
+            $this->assertEquals($raw, $part->getValue(), 'Testing ' . $raw);
+            $this->assertNotEmpty($part->getDateTime(), 'Testing ' . $raw);
+            $this->assertEquals($expected . ' 00:00', $part->getDateTime()->format('Y-m-d H:i'), 'Testing ' . $raw);
+        }
+    }
+
     public function testInvalidDate() : void
     {
         $value = 'Invalid Date';
