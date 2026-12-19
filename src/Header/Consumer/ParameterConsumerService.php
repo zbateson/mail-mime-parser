@@ -89,10 +89,10 @@ class ParameterConsumerService extends AbstractGenericConsumerService
                 $result[';' . \spl_object_id($p) . ';'] = $p;
             }
         }
+        // a single section (e.g. "filename*0*=") is combined as well, since
+        // ParameterPart leaves decoding numbered sections to SplitParameterPart
         foreach ($split as $name => $partsArray) {
-            if (\count($partsArray) > 1) {
-                $result[$name] = $factory->newSplitParameterPart($partsArray);
-            }
+            $result[$name] = $factory->newSplitParameterPart($partsArray);
         }
         return \array_values($result);
     }

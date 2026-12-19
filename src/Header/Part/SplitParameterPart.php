@@ -76,13 +76,13 @@ class SplitParameterPart extends ParameterPart
                 $runningValue .= $part->value;
                 continue;
             }
-            if (!empty($runningValue)) {
+            if ($runningValue !== '') {
                 \array_push($returnedParts, ...$this->getMimeTokens($runningValue));
                 $runningValue = '';
             }
             $returnedParts[] = $part;
         }
-        if (!empty($runningValue)) {
+        if ($runningValue !== '') {
             \array_push($returnedParts, ...$this->getMimeTokens($runningValue));
         }
         return $returnedParts;
