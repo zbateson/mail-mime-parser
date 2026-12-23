@@ -1987,6 +1987,24 @@ class EmailFunctionalTest extends TestCase
         $this->runEmailTestForMessage($messageWritten, $test1, $failMessage);
     }
 
+    public function testRemoveHtmlPartKeepsOrderOfParts() : void
+    {
+        $message = $this->parser->parse(
+            "Content-Type: multipart/mixed; boundary=b\r\n\r\n"
+            . "--b\r\nContent-Type: image/png\r\n\r\nImage\r\n"
+            . "--b\r\nContent-Type: multipart/alternative; boundary=c\r\n\r\n"
+            . "--c\r\nContent-Type: text/plain\r\n\r\nText\r\n"
+            . "--c\r\nContent-Type: text/html\r\n\r\nHtml\r\n--c--\r\n"
+            . "--b\r\nContent-Type: application/pdf\r\n\r\nPdf\r\n--b--\r\n",
+            false
+        );
+        $message->removeHtmlPart();
+        $this->assertSame(
+            ['image/png', 'text/plain', 'application/pdf'],
+            \array_map(fn($part) => $part->getContentType(), $message->getChildParts())
+        );
+    }
+
     public function testRemoveHtmlPartm0020() : void
     {
         $handle = \fopen($this->messageDir . '/m0020.txt', 'r');

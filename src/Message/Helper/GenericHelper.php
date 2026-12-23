@@ -152,10 +152,6 @@ class GenericHelper extends AbstractHelper
      */
     public function replacePart(IMessage $message, IMessagePart $part, IMessagePart $replacement) : static
     {
-        $replacementParent = $replacement->getParent();
-        $position = ($replacementParent !== null)
-            ? \array_search($replacement, $replacementParent->getChildParts(), true)
-            : false;
         $message->removePart($replacement);
         if ($part === $message) {
             \assert($replacement instanceof IMimePart);
@@ -163,6 +159,7 @@ class GenericHelper extends AbstractHelper
             return $this;
         }
         $parent = $part->getParent();
+        $position = \array_search($part, $parent->getChildParts(), true);
         $parent->addChild($replacement, $position !== false ? $position : null);
         $parent->removePart($part);
 
