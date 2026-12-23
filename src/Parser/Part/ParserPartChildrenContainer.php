@@ -7,6 +7,7 @@
 
 namespace ZBateson\MailMimeParser\Parser\Part;
 
+use ZBateson\MailMimeParser\Message\IMessagePart;
 use ZBateson\MailMimeParser\Message\PartChildrenContainer;
 use ZBateson\MailMimeParser\Parser\Proxy\ParserMimePartProxy;
 
@@ -37,10 +38,21 @@ class ParserPartChildrenContainer extends PartChildrenContainer
             if ($child === null) {
                 $this->allParsed = true;
             } else {
-                $this->add($child);
+                parent::add($child);
             }
             $exists = parent::offsetExists($offset);
         }
         return $exists;
+    }
+
+    /**
+     * Overridden to parse any remaining children first, otherwise $part would
+     * end up in front of children that haven't been read yet.
+     */
+    public function add(IMessagePart $part, ?int $position = null) : static
+    {
+        // no such child, so this reads all of them
+        $this->offsetExists(PHP_INT_MAX);
+        return parent::add($part, $position);
     }
 }
