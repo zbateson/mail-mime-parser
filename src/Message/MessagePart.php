@@ -137,7 +137,10 @@ abstract class MessagePart extends ErrorBag implements IMessagePart, SplSubject
         }
 
         $stream = Utils::streamFor($resourceOrStream);
-        Utils::copyToStream($this->getBinaryContentStream(), $stream);
+        $contentStream = $this->getBinaryContentStream();
+        if ($contentStream !== null) {
+            Utils::copyToStream($contentStream, $stream);
+        }
 
         if (!\is_string($filenameResourceOrStream)
             && !($filenameResourceOrStream instanceof StreamInterface)) {
