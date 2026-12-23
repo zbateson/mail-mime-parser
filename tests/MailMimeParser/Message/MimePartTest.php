@@ -428,6 +428,25 @@ class MimePartTest extends TestCase
         $part->removeHeader('weeeee');
     }
 
+    public function testSetRawHeaderNullRemovesHeader() : void
+    {
+        $part = $this->getMimePart();
+        $this->mockHeaderContainer
+            ->expects($this->never())
+            ->method('set');
+        $this->mockHeaderContainer
+            ->expects($this->exactly(2))
+            ->method('remove')
+            ->with(...$this->consecutive(['weeeee', 0], ['wooooo', 3]));
+        $observer = $this->createMock('SplObserver');
+        $observer->expects($this->exactly(2))
+            ->method('update');
+        $part->attach($observer);
+
+        $part->setRawHeader('weeeee', null);
+        $part->setRawHeader('wooooo', null, 3);
+    }
+
     public function testRemoveSingleHeader() : void
     {
         $part = $this->getMimePart();

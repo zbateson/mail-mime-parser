@@ -2544,6 +2544,19 @@ class EmailFunctionalTest extends TestCase
         $this->runEmailTestForMessage($messageWritten, $props, $failMessage);
     }
 
+    public function testSetSignatureOnSignedMessageWithoutProtocol() : void
+    {
+        $message = $this->parser->parse(
+            "Content-Type: multipart/signed; boundary=b\r\n\r\n"
+            . "--b\r\nContent-Type: text/plain\r\n\r\nSigned\r\n"
+            . "--b\r\nContent-Type: application/pgp-signature\r\n\r\nOld\r\n--b--\r\n",
+            false
+        );
+        $message->setSignature('New');
+        $this->assertSame('New', $message->getSignaturePart()->getContent());
+        $this->assertNull($message->getSignaturePart()->getHeader('Content-Type'));
+    }
+
     public function testCreateSignedPartm0018() : void
     {
         $handle = \fopen($this->messageDir . '/m0018.txt', 'r');
