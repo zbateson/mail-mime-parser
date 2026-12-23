@@ -2914,4 +2914,32 @@ class EmailFunctionalTest extends TestCase
         $this->assertNull($message->getContent());
         $this->assertEquals(\file_get_contents($messagePath), (string) $message);
     }
+
+    public function testSetContentPartsOfMessageWithUUEncodedAttachment() : void
+    {
+        $raw = "Subject: Test\r\n\r\nHello\r\n\r\nbegin 644 a \"b\".txt\r\n#0V%T\r\n`\r\nend\r\n";
+        foreach (['setTextPart', 'setHtmlPart'] as $method) {
+            $message = $this->parser->parse($raw, false);
+            $message->$method('Changed');
+
+            $saved = $this->parser->parse((string) $message, false);
+            $this->assertSame(1, $saved->getAttachmentCount());
+            $this->assertSame('Cat', $saved->getAttachmentPart(0)->getContent());
+            $this->assertSame('a "b".txt', $saved->getAttachmentPart(0)->getFilename());
+            if ($method === 'setTextPart') {
+                $this->assertSame('Changed', \trim($saved->getTextContent()));
+            } else {
+                $this->assertSame('Hello', \trim($saved->getTextContent()));
+                $this->assertSame('Changed', \trim($saved->getHtmlContent()));
+            }
+        }
+    }
+
+    public function testUUEncodedFilenameWithControlCharactersIsSanitizedInHeaders() : void
+    {
+        $message = $this->parser->parse("Subject: Test\r\n\r\nHello\r\n\r\nbegin 644 a\rX-Test: b\0c\r\n#0V%T\r\n`\r\nend\r\n", false);
+        $message->setHtmlPart('Changed');
+
+        $this->assertStringContainsString("filename=\"a X-Test: b c\"\r\n", (string) $message);
+    }
 }
