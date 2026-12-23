@@ -124,7 +124,11 @@ class PartHeaderContainer extends ErrorBag implements IteratorAggregate
     {
         $s = $this->headerFactory->getNormalizedHeaderName($name);
         if (isset($this->headerMap[$s])) {
-            $filtered = \array_filter($this->headerMap[$s], fn($h) => \strcasecmp($this->headers[$h][0], $name) === 0);
+            // reindexed, since callers look up a header by its offset
+            $filtered = \array_values(\array_filter(
+                $this->headerMap[$s],
+                fn($h) => \strcasecmp($this->headers[$h][0], $name) === 0
+            ));
             return (!empty($filtered)) ? $filtered : $this->headerMap[$s];
         }
         return null;
