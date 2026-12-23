@@ -98,15 +98,32 @@ class SplitParameterPart extends ParameterPart
 
         $first = $sorted[0];
         $this->language = $first->language;
-        $charset = $this->charset = $first->charset;
+        $this->charset = $first->charset;
 
-        $combined = $this->combineAdjacentUnencodedParts($sorted);
+        $value = '';
+        $encoded = '';
+        $charset = $this->charset;
+        foreach ($this->combineAdjacentUnencodedParts($sorted) as $p) {
+            $isEncoded = ($p instanceof ParameterPart && $p->encoded);
+            // anything not looking like a charset is part of the text, as only
+            // the first section should have a charset and language
+            $hasCharset = ($isEncoded && ($p === $first
+                || ($p->charset !== null && $this->charsetConverter->checkEncoding('', $p->charset))));
+            $partCharset = ($hasCharset) ? $p->charset : $this->charset;
 
-        return \implode('', \array_map(
-            fn ($p) => ($p instanceof ParameterPart && $p->encoded)
-                ? $this->decodePartValue($p->getValue(), ($p->charset === null) ? $charset : $p->charset)
-                : $p->getValue(),
-            $combined
-        ));
+            // adjacent sections are decoded together because a multi-byte
+            // character may be split between them
+            if ($encoded !== '' && (!$isEncoded || \strcasecmp((string) $partCharset, (string) $charset) !== 0)) {
+                $value .= $this->decodePartValue($encoded, $charset);
+                $encoded = '';
+            }
+            if ($isEncoded) {
+                $encoded .= ($hasCharset) ? $p->getValue() : $p->encodedValue;
+                $charset = $partCharset;
+            } else {
+                $value .= $p->getValue();
+            }
+        }
+        return ($encoded !== '') ? $value . $this->decodePartValue($encoded, $charset) : $value;
     }
 }

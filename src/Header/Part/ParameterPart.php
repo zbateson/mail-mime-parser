@@ -41,6 +41,12 @@ class ParameterPart extends NameValuePart
     protected bool $encoded = false;
 
     /**
+     * @var string the full value of an RFC-2231 encoded part as it was
+     *      received, including anything that looks like a charset and language.
+     */
+    protected string $encodedValue = '';
+
+    /**
      * @param IHeaderPart[] $nameParts
      */
     public function __construct(
@@ -74,6 +80,7 @@ class ParameterPart extends NameValuePart
     protected function getValueFromParts(array $parts) : string
     {
         $value = parent::getValueFromParts($parts);
+        $this->encodedValue = $value;
         if ($this->encoded && \preg_match('~^([^\']*)\'?([^\']*)\'?(.*)$~', $value, $matches)) {
             $this->charset = (!empty($matches[1]) && !empty($matches[3])) ? $matches[1] : $this->charset;
             $this->language = (!empty($matches[2])) ? $matches[2] : $this->language;
