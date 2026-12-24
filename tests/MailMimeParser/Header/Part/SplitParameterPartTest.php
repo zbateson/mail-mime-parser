@@ -141,10 +141,9 @@ class SplitParameterPartTest extends TestCase
     {
         $part = $this->assertNameValue('header', 'seems good', ['header*0*', 'header*1*'], ['unknown\'\'seems%20', 'good']);
         $errs = $part->getAllErrors();
-        $this->assertCount(2, $errs);
+        $this->assertCount(1, $errs);
         $err = $errs[0];
         $this->assertSame($part, $err->getObject());
         $this->assertInstanceOf(\ZBateson\MbWrapper\UnsupportedCharsetException::class, $err->getException());
-        $this->assertInstanceOf(\ZBateson\MbWrapper\UnsupportedCharsetException::class, $errs[1]->getException());
     }
 }

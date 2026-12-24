@@ -10,6 +10,7 @@ use ZBateson\MailMimeParser\Header\Consumer\ParameterValueConsumerService;
 use ZBateson\MailMimeParser\Header\Consumer\QuotedStringConsumerService;
 use ZBateson\MailMimeParser\Header\Consumer\QuotedStringMimeLiteralPartConsumerService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
@@ -109,6 +110,27 @@ class ParameterHeaderTest extends TestCase
         $header = $this->newParameterHeader('Content-Type', 'text/html; CHARSET="utf-8"');
         $this->assertEquals(null, $header->getValueFor('boundary'));
         $this->assertEquals('default', $header->getValueFor('test', 'default'));
+    }
+
+    public static function splitEncodedParameterProvider() : array
+    {
+        return [
+            'utf-8 character split between sections' => ["filename*0*=utf-8''%E3%81; filename*1*=%82x.txt", 'あx.txt'],
+            'utf-16be character split between sections' => ["filename*0*=utf-16be''%30; filename*1*=%42", 'あ'],
+            'shift state continued in the next section' => ["filename*0*=iso-2022-jp''%1B%24%42%24%22; filename*1*=%24%24%1B%28%42.txt", 'あい.txt'],
+            'apostrophe in a later section' => ["filename*0*=utf-8''it; filename*1*='s.txt", "it's.txt"],
+            'two apostrophes in a later section' => ["filename*0*=utf-8''Miles%20; filename*1*=O'Brien's.txt", "Miles O'Brien's.txt"],
+            'encoded, unencoded and encoded sections' => ["filename*0*=utf-8''%C3%A9; filename*1=%41; filename*2*=%C3%A8", 'é%41è'],
+            'repeated charset within a character' => ["filename*0*=utf-8''%E3%81; filename*1*=UTF-8''%82.txt", 'あ.txt'],
+            'repeated charset' => ["filename*0*=utf-8''%C3%A9; filename*1*=UTF-8''%C3%A8.txt", 'éè.txt'],
+        ];
+    }
+
+    #[DataProvider('splitEncodedParameterProvider')]
+    public function testSplitEncodedParameter(string $params, string $expected) : void
+    {
+        $header = $this->newParameterHeader('Content-Disposition', 'attachment; ' . $params);
+        $this->assertSame($expected, $header->getValueFor('filename'));
     }
 
     public function testParameterHeaderToString() : void
