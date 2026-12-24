@@ -356,6 +356,21 @@ class MimePartTest extends TestCase
         $this->assertEquals('WOW', $part->getHeaderValue('foiiiith', 'WOW'));
     }
 
+    public function testGetHeaderValueZero() : void
+    {
+        $part = $this->getMimePart();
+        $this->mockHeaderContainer
+            ->method('get')
+            ->willReturnMap([
+                ['zero', 0, $this->getMockedParameterHeader('zero', '0')],
+                ['empty', 0, $this->getMockedParameterHeader('empty', '')]
+            ]);
+        $this->assertSame('0', $part->getHeaderValue('zero'));
+        $this->assertSame('0', $part->getHeaderValue('zero', 'default'));
+        $this->assertNull($part->getHeaderValue('empty'));
+        $this->assertSame('default', $part->getHeaderValue('empty', 'default'));
+    }
+
     public function testGetHeaderParameter() : void
     {
         $part = $this->getMimePart();

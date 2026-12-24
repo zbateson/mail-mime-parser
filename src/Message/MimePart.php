@@ -264,7 +264,8 @@ class MimePart extends MultiPart implements IMimePart
     {
         $header = $this->getHeader($name);
         if ($header !== null) {
-            return $header->getValue() ?: $defaultValue;
+            $value = $header->getValue();
+            return ($value !== null && $value !== '') ? $value : $defaultValue;
         }
         return $defaultValue;
     }
