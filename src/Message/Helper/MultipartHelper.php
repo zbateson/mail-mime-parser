@@ -385,6 +385,12 @@ class MultipartHelper extends AbstractHelper
     public function setContentPartForMimeType(IMessage $message, string $mimeType, mixed $stringOrHandle, string $charset) : static
     {
         $part = ($mimeType === 'text/html') ? $message->getHtmlPart() : $message->getTextPart();
+        if ($part === $message && !$message->isMime() && $message->getChildCount() > 0) {
+            // setting a Content-Type would turn it into a MIME message, so the
+            // text needs its own part next to the uuencoded attachments
+            $this->enforceMime($message);
+            $part = $message->getTextPart();
+        }
         if ($part === null) {
             $part = $this->createContentPartForMimeType($message, $mimeType, $charset);
         } else {

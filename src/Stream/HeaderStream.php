@@ -68,9 +68,16 @@ class HeaderStream extends MessagePartStreamDecorator implements SplObserver, St
         if ($this->part instanceof IMimePart) {
             return $this->part->getRawHeaderIterator();
         } elseif ($this->part->getParent()?->isMime()) {
+            $filename = $this->part->getFilename();
+            if ($filename !== null) {
+                // a parsed 'begin' line may contain a bare CR or other control
+                // characters, which mustn't end up in a header
+                $filename = \preg_replace('/[\x00-\x1F\x7F]+/', ' ', $filename) ?? '';
+            }
+            $quoted = ($filename !== null) ? '"' . \addcslashes($filename, '"\\') . '"' : null;
             return new ArrayIterator([
-                [HeaderConsts::CONTENT_TYPE, $this->part->getContentType()],
-                [HeaderConsts::CONTENT_DISPOSITION, $this->part->getContentDisposition()],
+                [HeaderConsts::CONTENT_TYPE, $this->part->getContentType() . (($quoted !== null) ? ";\r\n\tname=$quoted" : '')],
+                [HeaderConsts::CONTENT_DISPOSITION, $this->part->getContentDisposition() . (($quoted !== null) ? ";\r\n\tfilename=$quoted" : '')],
                 [HeaderConsts::CONTENT_TRANSFER_ENCODING, $this->part->getContentTransferEncoding()]
             ]);
         }
