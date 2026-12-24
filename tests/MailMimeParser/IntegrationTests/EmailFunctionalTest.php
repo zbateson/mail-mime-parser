@@ -2247,6 +2247,16 @@ class EmailFunctionalTest extends TestCase
         $this->runEmailTestForMessage($messageWritten, $props, $failMessage);
     }
 
+    public function testAddAttachmentPartWithQuotesInFilename() : void
+    {
+        $message = $this->parser->parse("Content-Type: text/plain\r\n\r\nText\r\n", false);
+        $message->addAttachmentPart('Content', 'application/pdf', 'My "quoted" back\\slash; name=x.pdf');
+
+        $saved = $this->parser->parse((string) $message, false);
+        $this->assertSame('My "quoted" back\\slash; name=x.pdf', $saved->getAttachmentPart(0)->getFilename());
+        $this->assertSame('Content', $saved->getAttachmentPart(0)->getContent());
+    }
+
     public function testAddAttachmentPartm0001() : void
     {
         $handle = \fopen($this->messageDir . '/m0001.txt', 'r');

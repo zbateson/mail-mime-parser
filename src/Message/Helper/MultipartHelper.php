@@ -320,8 +320,9 @@ class MultipartHelper extends AbstractHelper
             if (\strcasecmp($message->getContentType(), 'multipart/mixed') !== 0) {
                 $this->setMessageAsMixed($message);
             }
-            $part->setRawHeader(HeaderConsts::CONTENT_TYPE, "$mimeType;\r\n\tname=\"$safe\"");
-            $part->setRawHeader(HeaderConsts::CONTENT_DISPOSITION, "$disposition;\r\n\tfilename=\"$safe\"");
+            $quoted = \addcslashes($safe, '"\\');
+            $part->setRawHeader(HeaderConsts::CONTENT_TYPE, "$mimeType;\r\n\tname=\"$quoted\"");
+            $part->setRawHeader(HeaderConsts::CONTENT_DISPOSITION, "$disposition;\r\n\tfilename=\"$quoted\"");
         } else {
             $part = $this->uuEncodedPartFactory->newInstance();
             $part->setFilename($safe);
