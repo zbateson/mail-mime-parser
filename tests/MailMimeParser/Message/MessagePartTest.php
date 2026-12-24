@@ -199,6 +199,22 @@ class MessagePartTest extends TestCase
         \unlink($file);
     }
 
+    public function testSaveContentWithoutContent() : void
+    {
+        $messagePart = $this->getMessagePart();
+        $this->partStreamContainer->method('hasContent')->willReturn(false);
+
+        $file = \tempnam(\sys_get_temp_dir(), 'mmp_test_save_content');
+        \file_put_contents($file, 'previous');
+        $messagePart->saveContent($file);
+        $this->assertSame('', \file_get_contents($file));
+        \unlink($file);
+
+        $stream = Psr7\Utils::streamFor();
+        $messagePart->saveContent($stream);
+        $this->assertSame(0, $stream->getSize());
+    }
+
     public function testSaveContentToStream() : void
     {
         $messagePart = $this->getMessagePart('Que tonta', 'Setup');
