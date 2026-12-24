@@ -11,6 +11,7 @@ use ZBateson\MailMimeParser\Header\Consumer\Received\GenericReceivedConsumerServ
 use ZBateson\MailMimeParser\Header\Consumer\Received\ReceivedDateConsumerService;
 use ZBateson\MailMimeParser\Header\Consumer\ReceivedConsumerService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
@@ -176,5 +177,29 @@ class ReceivedHeaderTest extends TestCase
 
         $dt = $header->getDateTime();
         $this->assertNotNull($dt);
+    }
+
+    public static function addressLiteralProvider() : array
+    {
+        return [
+            ['[IPv6:2001:db8::1]', '2001:db8::1'],
+            ['[IPv6:::1]', '::1'],
+            ['[IPv6::1]', '::1'],
+            ['[IPv6:::ffff:192.0.2.1]', '::ffff:192.0.2.1'],
+            ['[IPv62001:db8::1]', '2001:db8::1'],
+            ['[2001:db8::1]', '2001:db8::1'],
+            ['[::1]', '::1'],
+            ['[IPv4:192.0.2.1]', '192.0.2.1'],
+            ['[192.0.2.1]', '192.0.2.1'],
+        ];
+    }
+
+    #[DataProvider('addressLiteralProvider')]
+    public function testParsingTaggedAddressLiteral(string $literal, string $expected) : void
+    {
+        $header = $this->newReceivedHeader('Received', "from name (host.example.com $literal) by other ($literal)");
+        $this->assertSame('host.example.com', $header->getFromHostname());
+        $this->assertSame($expected, $header->getFromAddress());
+        $this->assertSame($expected, $header->getByAddress());
     }
 }
