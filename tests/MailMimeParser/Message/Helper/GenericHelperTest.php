@@ -310,11 +310,8 @@ class GenericHelperTest extends TestCase
         $part = $this->newMockIMimePart();
         $rep = $this->newMockIMimePart();
 
-        $rep->expects($this->once())
-            ->method('getParent')
-            ->willReturn($message);
         $message->method('getChildParts')
-            ->willReturn([$rep]);
+            ->willReturn([$this->newMockIMimePart(), $part]);
         $part->expects($this->once())
             ->method('getParent')
             ->willReturn($message);
@@ -323,7 +320,7 @@ class GenericHelperTest extends TestCase
             ->with(...$this->consecutive([$rep], [$part]));
         $message->expects($this->once())
             ->method('addChild')
-            ->with($rep, 0);
+            ->with($rep, 1);
 
         $helper->replacePart($message, $part, $rep);
     }
