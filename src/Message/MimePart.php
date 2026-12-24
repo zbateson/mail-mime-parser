@@ -280,6 +280,9 @@ class MimePart extends MultiPart implements IMimePart
 
     public function setRawHeader(string $name, ?string $value, int $offset = 0) : static
     {
+        if ($value === null) {
+            return $this->removeSingleHeader($name, $offset);
+        }
         $this->headerContainer->set($name, $value, $offset);
         $this->notify();
         return $this;

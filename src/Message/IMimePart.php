@@ -266,7 +266,8 @@ interface IMimePart extends IMultiPart
      * @see IMimePart::removeSingleHeader() Removes a single header if more than
      *      one with the passed name exists.
      * @param string $name The name of the new header, e.g. 'Content-Type'.
-     * @param ?string $value The raw value of the new header.
+     * @param ?string $value The raw value of the new header, or null to remove
+     *        the header at $offset if one exists.
      * @param int $offset An optional offset, defaulting to '0' and therefore
      *        overriding the first header of the given $name if one exists.
      */
