@@ -405,4 +405,29 @@ class PartHeaderContainerTest extends TestCase
         $headers[] = ['second', 'new-value'];
         $this->assertEquals($headers, $ob->getHeaders());
     }
+
+    public function testGetWithSimilarlyNamedHeaderBefore() : void
+    {
+        $ob = $this->instance;
+        $ob->add('messageid', 'similar');
+        $ob->add('Message-ID', 'first');
+        $ob->add('Message-ID', 'second');
+
+        $first = $this->getMockBuilder(IHeader::class)->getMock();
+        $second = $this->getMockBuilder(IHeader::class)->getMock();
+        $similar = $this->getMockBuilder(IHeader::class)->getMock();
+        $this->mhf->method('newInstance')->willReturnMap([
+            ['Message-ID', 'first', null, $first],
+            ['Message-ID', 'second', null, $second],
+            ['messageid', 'similar', null, $similar],
+        ]);
+        $this->mhf->method('newInstanceOf')->willReturn($first);
+
+        $this->assertSame($first, $ob->get('Message-ID'));
+        $this->assertSame($second, $ob->get('Message-ID', 1));
+        $this->assertNull($ob->get('Message-ID', 2));
+        $this->assertSame($similar, $ob->get('messageid'));
+        $this->assertSame([$first, $second], $ob->getAll('Message-ID'));
+        $this->assertSame($first, $ob->getAs('Message-ID', IHeader::class));
+    }
 }
