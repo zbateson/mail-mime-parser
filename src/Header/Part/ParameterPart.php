@@ -75,9 +75,9 @@ class ParameterPart extends NameValuePart
     {
         $value = parent::getValueFromParts($parts);
         if ($this->encoded && \preg_match('~^([^\']*)\'?([^\']*)\'?(.*)$~', $value, $matches)) {
-            $this->charset = (!empty($matches[1]) && !empty($matches[3])) ? $matches[1] : $this->charset;
-            $this->language = (!empty($matches[2])) ? $matches[2] : $this->language;
-            $ev = (empty($matches[3])) ? $matches[1] : $matches[3];
+            $this->charset = ($matches[1] !== '' && $matches[3] !== '') ? $matches[1] : $this->charset;
+            $this->language = ($matches[2] !== '') ? $matches[2] : $this->language;
+            $ev = ($matches[3] === '') ? $matches[1] : $matches[3];
             // only if it's not part of a SplitParameterPart
             if ($this->index === null) {
                 // subsequent parts are decoded as a SplitParameterPart since only

@@ -220,6 +220,40 @@ class ParameterConsumerServiceTest extends TestCase
         $this->assertEquals('abv-BH', $ret[1]->getLanguage());
     }
 
+    public function testSplitHeaderWithSingleEncodedPart() : void
+    {
+        $ret = $this->parameterConsumer->__invoke('hotdogs; condiments*0*=utf-8\'\''
+            . 'mustardized%E2%80%93ketchup');
+        $this->assertNotEmpty($ret);
+        $this->assertCount(2, $ret);
+        $this->assertEquals('hotdogs', $ret[0]->getValue());
+        $this->assertEquals('condiments', $ret[1]->getName());
+        $this->assertEquals('mustardized–ketchup', $ret[1]->getValue());
+        $this->assertNull($ret[1]->getLanguage());
+    }
+
+    public function testSplitHeaderWithSingleEncodedPartAndLanguage() : void
+    {
+        $ret = $this->parameterConsumer->__invoke('hotdogs; condiments*0*=us-ascii\'en-US\''
+            . 'mustard,%20ketchup%20and%20mayo');
+        $this->assertNotEmpty($ret);
+        $this->assertCount(2, $ret);
+        $this->assertEquals('condiments', $ret[1]->getName());
+        $this->assertEquals('mustard, ketchup and mayo', $ret[1]->getValue());
+        $this->assertEquals('en-US', $ret[1]->getLanguage());
+    }
+
+    public function testEncodedValueOfZero() : void
+    {
+        $ret = $this->parameterConsumer->__invoke('hotdogs; condiments*=utf-8\'\'0');
+        $this->assertCount(2, $ret);
+        $this->assertEquals('0', $ret[1]->getValue());
+
+        $ret = $this->parameterConsumer->__invoke('hotdogs; condiments*0*=utf-8\'\'0; condiments*1*=1; condiments*2="0"');
+        $this->assertCount(2, $ret);
+        $this->assertEquals('010', $ret[1]->getValue());
+    }
+
     public function testSplitHeaderWithRfc2047() : void
     {
         $ret = $this->parameterConsumer->__invoke('hotdogs; condiments*=\'\''
