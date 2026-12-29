@@ -32,6 +32,12 @@ class ParserMimePartProxy extends ParserPartProxy
     protected bool $parentBoundaryFound = false;
 
     /**
+     * @var bool set to true once this part's own boundary is found, which ends
+     *      its content and starts its first child.
+     */
+    protected bool $childBoundaryFound = false;
+
+    /**
      * @var bool true once all children of this part have been parsed.
      */
     protected bool $allChildrenParsed = false;
@@ -225,6 +231,8 @@ class ParserMimePartProxy extends ParserPartProxy
             if ($index === 1) {
                 $owner->endBoundaryFound = true;
                 $owner->releaseBoundaryLines();
+            } else {
+                $owner->childBoundaryFound = true;
             }
             return true;
         }
@@ -304,6 +312,21 @@ class ParserMimePartProxy extends ParserPartProxy
     }
 
     /**
+     * Returns true if this part or one of its parents has a boundary and its
+     * end boundary hasn't been found.  That's false for anything after the end
+     * boundary of the whole message, where no boundary is expected.
+     */
+    private function isEndBoundaryPending() : bool
+    {
+        for ($proxy = $this; $proxy instanceof ParserMimePartProxy; $proxy = $proxy->getParent()) {
+            if (!empty($proxy->mimeBoundary) && !$proxy->endBoundaryFound) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Called once EOF is reached while reading content.  The method sets the
      * flag used by isParentBoundaryFound() to true on this part and all parent
      * parts.
@@ -328,8 +351,8 @@ class ParserMimePartProxy extends ParserPartProxy
     public function setStreamPartAndContentEndPos(int $streamContentEndPos) : static
     {
         // check if we're expecting a boundary and didn't find one
-        if (!$this->endBoundaryFound && !$this->parentBoundaryFound) {
-            if (!empty($this->mimeBoundary) || !empty($this->getParent()->mimeBoundary)) {
+        if (!$this->endBoundaryFound && !$this->parentBoundaryFound && !$this->childBoundaryFound) {
+            if ($this->isEndBoundaryPending()) {
                 $this->addError('End boundary for part not found', LogLevel::WARNING);
             }
         }
